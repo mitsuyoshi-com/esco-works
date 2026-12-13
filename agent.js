@@ -15,7 +15,8 @@ const MODES = {
   chat: {
     label: 'チャット',
     append: `${COMMON_PROMPT}
-- いまは相談・質問モードです。文章の下書きや調べものに簡潔に答えます。`
+- 相談には簡潔に回答し、実作業の依頼は利用可能なツールで進めます。資料作成は指定形式で作業フォルダに保存し、保存先を伝えます。
+- 整理・移動・リネームは選択フォルダ内に限定します。未選択なら選択を依頼し、対象一覧と変更前後を示して承認を得てから実行します。削除は行いません。`
   },
   docs: {
     label: '資料作成',
@@ -348,8 +349,9 @@ class AgentRunner {
   async _startTurn({ text, mode, workFolder, cwd, autoApprove, permMode, history = [], systemInstructions = '', interview = false }) {
     const settings = this.getSettings()
     const modeDef = MODES[mode] || MODES.chat
-    let model = (settings.models && settings.models[mode]) || 'claude-sonnet-5-5'
-    if (model.startsWith('claude-opus')) model = 'claude-sonnet-5-5' // Opusは使用禁止（費用対策）
+    const selection = require('./routing').selectModel(settings.models?.[mode] || 'auto', text, mode, this.lastModel)
+    const {model}=selection
+    this.emit('agent:model',selection)
     // Do not resume a native SDK session with another model. History is replayed below.
     if (this.sessionId && this.lastModel !== model) this.newConversation()
     this.lastModel = model
@@ -358,7 +360,7 @@ class AgentRunner {
     if (interview) this._permMode = 'readonly'
     if (['gpt-6.3-astra','gpt-6.2-sol'].includes(model)) {
       return require('./openaiAgent').runOpenAI(this, this.doFetch, {
-        model, mode, text, history, systemInstructions, workFolder, interview
+        model, mode, text, history, systemInstructions, workFolder, interview, enableBrowser:settings.enableBrowser
       })
     }
 

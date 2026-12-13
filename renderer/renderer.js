@@ -2,20 +2,25 @@
 const $ = (id) => document.getElementById(id)
 
 const MODELS = [
-  { id: 'gpt-6.2-sol', label: 'OpenAI GPT-6.2 Sol（日常業務・テキスト資料）' },
-  { id: 'gpt-6.3-astra', label: 'OpenAI GPT-6.3 Astra（分析・テキスト資料）' },
-  { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（標準・おすすめ）' },
+  { id: 'auto', label: '自動（仕事内容で選択）' },
+  { id: 'gpt-6.2-sol', label: 'OpenAI GPT-6.2 Sol（日常業務・返信）' },
+  { id: 'gpt-6.3-astra', label: 'OpenAI GPT-6.3 Astra（資料作成・分析）' },
+  { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（長文・PC操作）' },
   { id: 'claude-haiku-4-5', label: 'Haiku 4.5（軽い・安い）' },
   { id: 'claude-opus-5-5', label: 'Opus 5.5（費用が大きいため利用停止中）', disabled: true }
 ]
 
 const USD_JPY = 150 // 表示用の概算レート
 
-let mode = 'chat'
 let busy = false
 let currentAiEl = null
 let currentAiRaw = '' // ストリーミング中のAI応答の生テキスト（Markdown整形用）
 let settingsCache = null
+function modelBadge() {
+  const id=settingsCache?.models?.chat || 'auto'
+  $('modelShortcut').textContent=id==='auto'?'自動選定':MODELS.find(m=>m.id===id)?.label.split('（')[0]||'担当AI'
+}
+$('modelShortcut').addEventListener('click',()=>$('settingsBtn').click())
 let monthUsd = 0
 
 /* Markdown整形（escapeHtml / inlineMd / md）は shared/md.js で読み込み済み */
@@ -71,7 +76,6 @@ function setBusy(b) {
   $('stopBtn').hidden = !b
   $('newChatBtn').disabled = sessionSwitchBusy
   $('folderBtn').disabled = b
-  document.querySelectorAll('.mode').forEach(btn => { btn.disabled = b })
   renderSessions()
   if (!b) $('toolStatus').textContent = ''
 }
@@ -271,7 +275,12 @@ async function refreshSessions() {
     renderSessions()
   } catch (e) { historyNotice(`履歴を取得できませんでした: ${e.message}`) }
 }
+function displaySelection(s) {
+  $('selectedModel').textContent=s? (s.auto?'自動 · ':'')+s.label+'（'+s.reason+'）':''
+}
+window.escoAI.on('agent:model',displaySelection)
 function applySession(session) {
+  displaySelection(session.lastSelection)
   clearPending()
   openCards.clear() // 切替では保留中の質問に回答しない
   currentAiEl = null
@@ -282,8 +291,6 @@ function applySession(session) {
   $('sessionName').textContent = session.title
   $('businessBar').hidden = session.kind !== 'business'
   $('shareWorkBtn').hidden = session.kind === 'business'
-  mode = session.mode || 'chat'
-  document.querySelectorAll('.mode').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode))
   // Past permission grants are never silently re-enabled by opening history.
   setPermMode('normal')
   $('autoApprove').checked = false
@@ -294,7 +301,7 @@ function applySession(session) {
     const el = addMsg(m.role === 'user' ? 'user' : m.role === 'error' ? 'error' : 'ai', m.text)
     if (m.role === 'ai') el.innerHTML = messageMd(m.text)
   }
-  if (!session.messages.length) addMsg('ai', '新しい会話を始めました。会話は自動で履歴に保存されます。')
+  if (!session.messages.length) addMsg('ai', '何をお手伝いしましょうか？　「返信案を書いて」「提案書を作って」「このフォルダを整理して」など、そのまま入力してください。')
   applyFolder(session.workFolder)
   if (session.busy && session.messages.at(-1)?.role === 'ai') { currentAiEl = $('messages').lastElementChild; currentAiRaw = session.messages.at(-1).text }
   for (const req of session.asks || []) addPermCard(req)
@@ -410,7 +417,7 @@ window.escoAI.on('agent:notice', ({ message }) => showNotice(message))
 
 async function boot() {
   const init = await window.escoAI.init()
-  settingsCache = init.settings
+  settingsCache = init.settings; modelBadge()
   monthUsd = init.monthUsd || 0
   remainPct = typeof init.remainPct === 'number' ? init.remainPct : null
   hasFolder = !!init.workFolder
@@ -425,7 +432,7 @@ async function boot() {
   refreshTree()
   await refreshSessions()
 
-  for (const sel of ['mChat', 'mDocs', 'mFiles']) {
+  for (const sel of ['mChat']) {
     for (const m of MODELS) {
       const o = document.createElement('option')
       o.value = m.id
@@ -435,26 +442,16 @@ async function boot() {
     }
   }
   if (init.session?.messages.length) applySession(init.session)
-  else addMsg('ai', 'こんにちは。ESCO Works のエージェントです。このPCのファイルを読んだり、資料を作って保存したり、フォルダを整理したりできます。\n上のタブで作業を選んでください。会話はこのPCに自動保存されます。\n左のセッション履歴から過去の会話を開いて続けられます。\n\n資料（PDF等）はこの画面にドラッグ&ドロップで渡せます。\n🪟で別ウィンドウを開けば、別の作業を同時に進められます。')
+  else addMsg('ai', 'こんにちは。ESCO Works のエージェントです。このPCのファイルを読んだり、資料を作って保存したり、フォルダを整理したりできます。\nしてほしいことをそのまま入力してください。会話はこのPCに自動保存されます。\n左のセッション履歴から過去の会話を開いて続けられます。\n\n資料（PDF等）はこの画面にドラッグ&ドロップで渡せます。\n🪟で別ウィンドウを開けば、別の作業を同時に進められます。')
   setBusy(!!init.busy)
   if (init.busy) showPending('作業中')
 }
-
-/* --- モード切替 --- */
-document.querySelectorAll('.mode').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode').forEach((b) => b.classList.remove('active'))
-    btn.classList.add('active')
-    mode = btn.dataset.mode
-    $('autoApprove').checked = mode === 'files'
-  })
-})
 
 /* --- 許可モード（Shift+Tabで循環） --- */
 const PERM_MODES = [
   { id: 'normal', label: '● ノーマル', cls: 'mode-normal', hint: '毎回確認します（安全）' },
   { id: 'plan', label: '◐ Plan', cls: 'mode-plan', hint: 'まず計画だけ立てて実行しません' },
-  { id: 'bypass', label: '⚡ バイパス', cls: 'mode-bypass', hint: '確認なしで全て実行（自己責任）' }
+  { id: 'bypass', label: '⚡ バイパス', cls: 'mode-bypass', hint: '操作の確認を省略（一部の操作は確認が必要）' }
 ]
 let permMode = 'normal'
 function setPermMode(id) {
@@ -493,7 +490,7 @@ async function send() {
   setBusy(true)
   showPending(permMode === 'plan' ? 'Planning' : 'Thinking')
   try {
-    await window.escoAI.send({ text, mode, autoApprove: $('autoApprove').checked, permMode, sessionId: sentSession })
+    await window.escoAI.send({ text, autoApprove: $('autoApprove').checked, permMode, sessionId: sentSession })
   } catch (e) {
     if (activeSessionId === sentSession) {
       addMsg('error', String(e && e.message ? e.message : e))
@@ -677,7 +674,8 @@ function addPermCard(req) {
   always.textContent = '常に許可'
   const deny = document.createElement('button')
   deny.textContent = '拒否'
-  btns.append(allow, always, deny)
+  if(req.once) btns.append(allow,deny)
+  else btns.append(allow, always, deny)
   card.appendChild(btns)
   $('messages').appendChild(card)
   scrollToBottom()
@@ -749,14 +747,14 @@ window.escoAI.on('agent:choice', (req) => addChoiceCard(req))
 /* --- 設定 --- */
 // 他ウィンドウでの保存を反映（開いていない間の変更も取りこぼさない）
 window.escoAI.on('settings:changed', (s) => {
-  settingsCache = s
+  settingsCache = s; modelBadge()
   applyInputMode()
 })
 $('settingsBtn').addEventListener('click', async () => {
   // 開く直前に最新設定を取り直し、複数ウィンドウでの巻き戻りを防ぐ
   try {
     const init = await window.escoAI.init()
-    settingsCache = init.settings
+    settingsCache = init.settings; modelBadge()
   } catch {
     /* キャッシュのまま続行 */
   }
@@ -764,8 +762,6 @@ $('settingsBtn').addEventListener('click', async () => {
   $('setName').value = settingsCache.userName || ''
   $('businessFolderPath').textContent = settingsCache.businessFolder || '未設定'
   $('mChat').value = settingsCache.models.chat
-  $('mDocs').value = settingsCache.models.docs
-  $('mFiles').value = settingsCache.models.files
   $('setBrowser').checked = !!settingsCache.enableBrowser
   $('setCtrlEnter').checked = !!settingsCache.sendWithCtrlEnter
   $('updateCheckStatus').textContent = ''
@@ -785,12 +781,10 @@ $('setSave').addEventListener('click', async () => {
     sendWithCtrlEnter: $('setCtrlEnter').checked,
     models: {
       chat: $('mChat').value,
-      docs: $('mDocs').value,
-      files: $('mFiles').value
     }
   }
   await window.escoAI.saveSettings(next)
-  settingsCache = { ...settingsCache, ...next }
+  settingsCache = { ...settingsCache, ...next }; modelBadge()
   applyInputMode()
   $('settingsDlg').close()
 })

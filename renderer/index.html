@@ -9,11 +9,7 @@
 <body>
   <header>
     <div class="brand">ESCO Works エージェント <span id="verLabel"></span></div>
-    <nav id="modes">
-      <button data-mode="chat" class="mode active">チャット</button>
-      <button data-mode="docs" class="mode">資料作成</button>
-      <button data-mode="files" class="mode">フォルダ整理</button>
-    </nav>
+    <button id="modelShortcut" class="ghost" title="担当AIを変更する">自動選定</button>
     <div class="spacer"></div>
     <button id="folderBtn" class="ghost" title="AIが読み書きするフォルダ">📁 <span id="folderName">…</span></button>
     <button id="cloudWorkspaceBtn" class="ghost" hidden>スマホ・PC同期</button>
@@ -55,13 +51,14 @@
     </div>
     <div class="inputRow" id="inputRow">
       <div class="inputBox">
-        <textarea id="input" rows="2" placeholder="メッセージを入力（Enterで送信 / Shift+Enterで改行）"></textarea>
+        <textarea id="input" rows="2" placeholder="依頼を入力　例：今月の売上を集計して、報告書にまとめて"></textarea>
         <button id="expandBtn" class="expandBtn" type="button" title="入力欄を大きくする（Escで戻す）">⤢</button>
       </div>
       <button id="sendBtn" class="primary">送信</button>
       <button id="stopBtn" hidden>停止</button>
     </div>
     <div class="status">
+      <span id="selectedModel" aria-live="polite"></span>
       <span id="toolStatus"></span>
       <span id="charCount"></span>
       <span class="spacer"></span>
@@ -101,17 +98,12 @@
     </label>
     <fieldset><legend>業務MDの共有保存</legend><p>お名前を入力し、Google Drive内の「ESCO_業務共有」を選んで保存してください。その後、左上の「私の業務を教える」に、担当業務・手順・困りごとを自由に入力してください。入力内容と整理した業務MDが共有先に保存され、社内で業務改善に利用されます。</p><button id="businessFolderBtn" type="button">共有フォルダを選択</button><p id="businessFolderPath"></p><p>スタッフごとに専用の保存先を自動作成します。PCを替える際は業務データの引き継ぎが必要です。</p></fieldset>
     <fieldset>
-      <legend>モデル（作業モードごと）</legend>
-      <label>チャット
+      <legend>担当AI</legend>
+      <label>すべての会話で使う設定
         <select id="mChat"></select>
       </label>
-      <label>資料作成
-        <select id="mDocs"></select>
-      </label>
-      <label>フォルダ整理
-        <select id="mFiles"></select>
-      </label>
-      <p>OpenAIは会話と作業フォルダ直下のテキスト資料に対応します。読込は24KBまで、作成はTXT・MD・CSV・HTMLの新規保存のみです。ブラウザ操作や既存資料の編集はClaudeを選んでください。モデル変更後も会話履歴を引き継ぎます。利用枠は全モデル共通です。</p>
+      <p>「自動」は依頼ごとに担当を選びます。日常の返信はSol、分析はAstra、長文精査・複雑なPC操作はSonnetです。会話履歴や読み込んだ資料は担当サービスに渡ります。利用枠は全モデル共通です。</p>
+      <p>OpenAIでは選択フォルダ直下のテキスト、Word・PowerPointの文章、Excelの既存セルを確認後に編集します。原本は同じ場所に.bakで保存します。Chromeは依頼ごとに別ウィンドウで開きます。</p>
     </fieldset>
     <label class="chk">
       <input type="checkbox" id="setBrowser" /> ブラウザ操作を有効化（AIがChromeでWeb操作できます。※応答が10秒ほど遅くなります。必要なときだけON推奨）

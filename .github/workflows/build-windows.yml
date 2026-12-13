@@ -31,7 +31,10 @@ jobs:
         run: node test/agent-e2e.cjs
 
       - name: OpenAI切替・ファイル操作のテスト
-        run: node test/openai-agent.cjs
+        run: |
+          node test/openai-agent.cjs
+          if ($LASTEXITCODE) { exit 1 }
+          node test/auto-tools.cjs
 
       - name: インストーラーを作る（x64）
         env:

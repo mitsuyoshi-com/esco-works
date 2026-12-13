@@ -14,13 +14,13 @@ const { ProjectStore } = require('./projects')
 const { BusinessStore } = require('./business')
 const { FolderQueue } = require('./folderQueue')
 
-const DEFAULT_MODEL = 'claude-sonnet-5-5'
+const DEFAULT_MODEL = 'auto'
 const DEFAULTS = {
   userName: '', staffId: '', businessFolder: '', enableBrowser: false, sendWithCtrlEnter: false,
   models: { chat: DEFAULT_MODEL, docs: DEFAULT_MODEL, files: DEFAULT_MODEL }
 }
 // Opus は費用が大きいため使わない（2026-10-18 光強代表の指示）。旧標準の Sonnet 5 も標準モデルへ寄せる
-const allowedModels = new Set([DEFAULT_MODEL, 'claude-haiku-4-5', 'gpt-6.2-sol', 'gpt-6.3-astra'])
+const allowedModels = require('./routing').allowed
 const normalizeModel = (id) => allowedModels.has(id) ? id : DEFAULT_MODEL
 
 const MSG = {
@@ -100,7 +100,13 @@ function setupAgent({ app, doFetch, log = () => {}, onUpdate = {}, test = {} }) 
     const raw = readJson(settingsFile, {})
     const s = { ...DEFAULTS, ...raw, models: { ...DEFAULTS.models, ...(raw.models || {}) } }
     delete s.apiKey; delete s.remote; delete s.relay; delete s.remoteDevices
-    for (const k of Object.keys(s.models)) s.models[k] = normalizeModel(s.models[k])
+    if (s.autoRoutingVersion !== 1) {
+      s.models = { ...DEFAULTS.models }
+      s.autoRoutingVersion = 1
+      atomicWrite(settingsFile, JSON.stringify(s,null,2))
+    }
+    const chosen = normalizeModel(s.models.chat)
+    s.models = { chat:chosen, docs:chosen, files:chosen }
     return s
   }
   const saveSettings = () => atomicWrite(settingsFile, JSON.stringify(settings, null, 2))
@@ -199,6 +205,7 @@ function setupAgent({ app, doFetch, log = () => {}, onUpdate = {}, test = {} }) 
       () => ctx.emit('history:error', { message: '履歴を保存できませんでした。空き容量・アクセス権を確認してください。' }))
     ctx.history.session = session
     ctx.runner = newRunner((ev, payload) => {
+      if (ev==='agent:model') ctx.history.session.lastSelection=payload
       ctx.history.event(ev, payload, ctx.runner)
       if (ev === 'agent:ask') { ctx.asks.set(payload.requestId, payload); ctx.status = '確認待ち' }
       if (ev === 'agent:choice') { ctx.choices.set(payload.requestId, payload); ctx.status = '確認待ち' }
@@ -207,6 +214,7 @@ function setupAgent({ app, doFetch, log = () => {}, onUpdate = {}, test = {} }) 
       ctx.emit(ev, payload)
       if (ev === 'agent:ask' || ev === 'agent:choice') emitAll('sessions:changed', {})
     })
+    ctx.runner.lastModel = session.lastSelection?.model
     ctx.runner.sessionId = session.sessionId || undefined
     ctx.runner.sessionCwd = session.sessionCwd || undefined
     contexts.set(session.id, ctx)
@@ -296,8 +304,9 @@ function setupAgent({ app, doFetch, log = () => {}, onUpdate = {}, test = {} }) 
     ipcMain.handle('settings:save', (_e, next) => {
       const { apiKey, remote, relay, remoteDevices, ...rest } = next || {}
       void apiKey; void remote; void relay; void remoteDevices
-      settings = { ...settings, ...rest, models: { ...settings.models, ...(rest.models || {}) } }
-      for (const k of Object.keys(settings.models)) settings.models[k] = normalizeModel(settings.models[k])
+      settings = { ...settings, ...rest, autoRoutingVersion:1, models: { ...settings.models, ...(rest.models || {}) } }
+      const chosen = normalizeModel(settings.models.chat)
+      settings.models = { chat:chosen, docs:chosen, files:chosen }
       saveSettings()
       emitAll('settings:changed', viewSettings())
       return true

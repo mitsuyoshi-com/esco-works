@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron')
 
 const EVENTS = [
+  'agent:model',
   'agent:token',
   'agent:text',
   'agent:tool',
