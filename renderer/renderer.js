@@ -2,6 +2,8 @@
 const $ = (id) => document.getElementById(id)
 
 const MODELS = [
+  { id: 'gpt-6.2-sol', label: 'OpenAI GPT-6.2 Sol（日常業務・テキスト資料）' },
+  { id: 'gpt-6.3-astra', label: 'OpenAI GPT-6.3 Astra（分析・テキスト資料）' },
   { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（標準・おすすめ）' },
   { id: 'claude-haiku-4-5', label: 'Haiku 4.5（軽い・安い）' },
   { id: 'claude-opus-5-5', label: 'Opus 5.5（費用が大きいため利用停止中）', disabled: true }

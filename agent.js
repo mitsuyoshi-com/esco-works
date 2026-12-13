@@ -171,7 +171,8 @@ class AgentRunner {
    * @param {() => object} deps.getSettings 現在の設定を返す
    * @param {(ev: string, payload: object) => void} deps.emit rendererへのイベント送信
    */
-  constructor({ getSettings, emit }) {
+  constructor({ getSettings, emit, doFetch }) {
+    this.doFetch = doFetch
     this.getSettings = getSettings
     this.emit = emit
     this.sessionId = undefined
@@ -352,6 +353,11 @@ class AgentRunner {
     const effectiveCwd = workFolder || cwd // 未選択時はスクラッチ領域で動く
     this._permMode = permMode || 'normal' // normal | plan | bypass
     if (interview) this._permMode = 'readonly'
+    if (['gpt-6.3-astra','gpt-6.2-sol'].includes(model)) {
+      return require('./openaiAgent').runOpenAI(this, this.doFetch, {
+        model, mode, text, history, systemInstructions, workFolder, interview
+      })
+    }
 
     // 作業フォルダが変わったらセッションを作り直す（cwd単位で保存されるため）
     if (this.sessionCwd !== effectiveCwd) {

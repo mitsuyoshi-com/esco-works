@@ -181,7 +181,7 @@ function setupAgent({ app, doFetch, log = () => {}, onUpdate = {}, test = {} }) 
     }
   }
   const newRunner = (emit) => (test.runnerFactory ? test.runnerFactory({ getSettings: runnerSettings, emit: wrapUsage(emit) })
-    : new AgentRunner({ getSettings: runnerSettings, emit: wrapUsage(emit) }))
+    : new AgentRunner({ doFetch, getSettings: runnerSettings, emit: wrapUsage(emit) }))
 
   // 作業フォルダ未選択のときに AI が動く場所（利用者には見せない）
   function scratchDir() {
