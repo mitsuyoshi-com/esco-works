@@ -43,8 +43,7 @@
       "preload.js",
       "mcp/**",
       "renderer/**",
-      "shell/**",
-      "build/join-key.txt"
+      "shell/**"
     ],
     "asarUnpack": [
       "node_modules/@anthropic-ai/claude-agent-sdk*/**"

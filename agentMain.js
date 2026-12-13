@@ -20,7 +20,8 @@ const DEFAULTS = {
   models: { chat: DEFAULT_MODEL, docs: DEFAULT_MODEL, files: DEFAULT_MODEL }
 }
 // Opus は費用が大きいため使わない（2026-10-18 光強代表の指示）。旧標準の Sonnet 5 も標準モデルへ寄せる
-const normalizeModel = (id) => (!id || String(id).startsWith('claude-opus') || id === 'claude-sonnet-5' ? DEFAULT_MODEL : id)
+const allowedModels = new Set([DEFAULT_MODEL, 'claude-haiku-4-5', 'gpt-6.2-sol', 'gpt-6.3-astra'])
+const normalizeModel = (id) => allowedModels.has(id) ? id : DEFAULT_MODEL
 
 const MSG = {
   off: 'エージェントは、いまご利用いただけません。',

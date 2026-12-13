@@ -1,7 +1,7 @@
 # Windows（x64）のインストーラーを GitHub のビルド機で作る。
 #  開発用のPC（arm64・Smart App Control あり）ではインストーラーの仕上げが止められることがあるため。
 #  ここでは作って確かめるところまで。公開（Release への掲載）は、できあがったものを確認してから手で行う。
-#  必要な secret：ESCO_JOIN_KEY（初回ログイン用の鍵）。ESCO_SELFTEST_KEY は任意（あれば、パッケージ版で本物のAIを1回だけ動かして確かめる）。
+#  公開版は初回ログイン用の鍵を含めない。ESCO_SELFTEST_KEY は任意（あれば、パッケージ版で本物のAIを1回だけ動かして確かめる）。
 name: build-windows
 
 on:
@@ -30,15 +30,8 @@ jobs:
       - name: 開発版でのエージェントの総合テスト（にせのエージェント）
         run: node test/agent-e2e.cjs
 
-      - name: 初回ログイン用の鍵を置く
-        shell: pwsh
-        env:
-          JOIN_KEY: ${{ secrets.ESCO_JOIN_KEY }}
-        run: |
-          if (-not $env:JOIN_KEY) { throw 'secret ESCO_JOIN_KEY がありません' }
-          $v = $env:JOIN_KEY.Trim()
-          if ($v -notmatch '^[A-Za-z0-9_-]{20,200}$' -and $v -notmatch '[#?&]k=[A-Za-z0-9_-]{20,200}') { throw '鍵の形が正しくありません' }
-          [IO.File]::WriteAllText((Join-Path $PWD 'build/join-key.txt'), $v, (New-Object Text.UTF8Encoding $false))
+      - name: OpenAI切替・ファイル操作のテスト
+        run: node test/openai-agent.cjs
 
       - name: インストーラーを作る（x64）
         env:

@@ -13,7 +13,7 @@ function baseUrl() {
   return u.origin
 }
 
-// 社内公開リンクの鍵（初回ログイン用）。ビルド時に build/join-key.txt を同梱する。
+// 公開インストーラーに社内用の鍵は含めない。
 // ファイルが無い（または形式が違う）ビルドでは空 = 自動ログインせず Web のログイン画面を出す。
 function joinKey() {
   const fromEnv = (process.env.ESCO_JOIN_KEY || '').trim()

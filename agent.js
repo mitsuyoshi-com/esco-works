@@ -350,6 +350,9 @@ class AgentRunner {
     const modeDef = MODES[mode] || MODES.chat
     let model = (settings.models && settings.models[mode]) || 'claude-sonnet-5-5'
     if (model.startsWith('claude-opus')) model = 'claude-sonnet-5-5' // Opusは使用禁止（費用対策）
+    // Do not resume a native SDK session with another model. History is replayed below.
+    if (this.sessionId && this.lastModel !== model) this.newConversation()
+    this.lastModel = model
     const effectiveCwd = workFolder || cwd // 未選択時はスクラッチ領域で動く
     this._permMode = permMode || 'normal' // normal | plan | bypass
     if (interview) this._permMode = 'readonly'
