@@ -27,6 +27,25 @@ for(const model of ['gpt-6.2-sol','gpt-6.3-astra']){
  }
  assert.equal(await fs.readFile(path.join(dir,file),'utf8'),'動作確認')
  await fs.unlink(path.join(dir,file))
+ const {ChromeTask}=require('../chromeTask')
+ const original=ChromeTask.prototype.run
+ let step=0
+ const scroll=call('browser_scroll',{direction:'down'})
+ try{
+   ChromeTask.prototype.run=async()=>({excerpt:String(++step)+'x'.repeat(3100)})
+   commands=Array(40).fill(scroll)
+   await turn('normal')
+   assert.equal(step,40)
+   assert.equal(commands.length,0)
+   ChromeTask.prototype.run=async()=>({excerpt:String(++step%2),targets:[{id:String(step),label:'next'}]})
+   commands=Array(20).fill(scroll)
+   await assert.rejects(turn('normal'),/繰り返し|繰り返された/)
+   assert.equal(commands.length,12)
+   ChromeTask.prototype.run=async()=>{runner.abort.abort();return {excerpt:'stop'}}
+   commands=[scroll,scroll]
+   await turn('normal')
+   assert.equal(commands.length,1)
+ }finally{ChromeTask.prototype.run=original}
  console.log(model,'ok')
 }
 await fs.rmdir(dir)

@@ -1,6 +1,6 @@
 {
   "name": "esco-ai",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "ESCO Works - エスコ社内AIアシスタント（クラウド版の画面を表示する殻＋指定メンバー向けエージェント）",
   "main": "main.js",
   "author": "ULTRIX",
