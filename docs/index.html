@@ -7,11 +7,11 @@ header,footer,.name{display:flex;align-items:center;justify-content:space-betwee
 </style></head><body>
 <header><b>ESCO　/　社内アプリ</b><span>Windows 版</span></header>
 <main><h1>使いたいアプリを選んでください</h1><p>文章や画像を作るなら Orbit、パソコンの操作を任せるなら Works。両方を同じPCで使えます。</p>
-<div class="grid"><article><div class="name"><img src="orbit.png" alt=""><div><small>本社LAN専用　／　1.0</small><h2>ESCO AI Orbit</h2></div></div>
+<div class="grid"><article><div class="name"><img src="orbit.png" alt=""><div><small>全国の拠点に対応　／　1.0</small><h2>ESCO AI Orbit</h2></div></div>
 <h3>相談する・文章や画像を作る</h3>
 <p>LINEやメールの返信案、社内資料の要約、写真やチラシの作成を、本社のAIに依頼できます。</p>
 <div class="eg"><b>こんなときに</b>「このLINEへの返信を考えて。予約はまだ確定せず、希望時間を聞いて」</div>
-<a class="action" href="ESCO-AI-Orbit-1.0-Windows.zip" download>Orbit 1.0 をダウンロード（ZIP）</a>
+<a class="action" href="ESCO-AI-Orbit-1.0-Windows.zip?build=105" download>Orbit 1.0 をダウンロード（ZIP）</a>
 <a class="sub" href="#orbit" onclick="document.getElementById('orbit').open=true">Orbit のインストール方法</a></article>
 <article><div class="name"><img src="works.png" alt=""><div><small>PC操作・業務の自動化</small><h2>ESCO Works</h2></div></div>
 <h3>パソコンの作業を任せる</h3>
@@ -19,6 +19,6 @@ header,footer,.name{display:flex;align-items:center;justify-content:space-betwee
 <div class="eg"><b>こんなときに</b>「ダウンロードした請求書を、取引先ごとにフォルダに分けたい」</div>
 <a class="action" href="works.html">エスコワークスのダウンロードはこちら →</a>
 <a class="sub" href="works.html#howto">Works の使い方</a></article></div>
-<details id="orbit"><summary>Orbit の始め方と注意事項</summary><ol><li>本社の社内LANに接続し、Google Chromeが入っていることを確認します。</li><li>ZIPを「すべて展開」し、<code>ESCO-AI-Orbit-Setup.exe</code>を起動します。警告で実行できない場合は管理者に連絡してください。</li><li>初回はご自身の名前を入力します。次回はデスクトップの「ESCO AI Orbit」から起動できます。共用PCでは終了前に「名前を消して利用者を変更」を選びます。</li><li>返信は下書きです。送信前に宛先・日付・金額・約束の内容を確認してください。OrbitからLINEに自動送信することはありません。</li></ol></details>
+<details id="orbit"><summary>Orbit の始め方と注意事項</summary><ol><li>インターネットに接続した会社のWindows PCで、Google Chromeが入っていることを確認します。VPNの設定は不要です。</li><li>ZIPを「すべて展開」し、<code>ESCO-AI-Orbit-Setup.exe</code>を起動します。警告で実行できない場合は管理者に連絡してください。</li><li>本社では初回に氏名を入力します。本社以外では氏名を入力して利用を申請し、画面の照合番号を本社の管理者へ直接伝えてください。承認後は同じPC・同じWindowsユーザーで自動接続します。次回はデスクトップの「ESCO AI Orbit」から起動します。</li><li>以前の本社専用版をお使いの方は、本社LANで一度起動するか、こちらから最新版を再インストールしてください。全国接続ではWindowsのユーザーを共有せず、必ずご自身のアカウントで利用してください。</li><li>返信は下書きです。送信前に宛先・日付・金額・約束の内容を確認してください。OrbitからLINEに自動送信することはありません。</li></ol></details>
 </main><footer><span>株式会社エスココーポレーション</span><span>社内利用専用　／　社外への転送はお控えください</span></footer>
 <script>if(['#can','#howto','#dlhelp','#modes','#faq'].includes(location.hash))location.replace('works.html'+location.hash);if(location.hash==='#orbit')document.getElementById('orbit').open=true</script></body></html>
