@@ -5,20 +5,29 @@
 *{box-sizing:border-box}body{margin:0;color:#142943;background:radial-gradient(ellipse at top left,#e5f1ff,transparent 59%),radial-gradient(ellipse at top right,#def5ee,transparent 58%),#f6f8fb;font:16px/1.75 "Yu Gothic UI","Meiryo",sans-serif}main,header,footer{width:min(1090px,91%);margin:auto}
 header,footer,.name{display:flex;align-items:center;justify-content:space-between}header{padding:24px 0;border-bottom:1px solid #cbd8e4;font-size:14px}header b{letter-spacing:.09em}header span,footer{color:#51657d}h1{font-size:clamp(28px,4vw,46px);line-height:1.32;letter-spacing:.02em;margin:42px 0 10px}p{margin:0}main>p{color:#48617a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:30px 0 20px}article{--a:#1855bc;--t:#eef5ff;background:#fff;border:1px solid #d9e5f4;box-shadow:0 8px 32px #183b6610;border-radius:22px;padding:28px 30px;display:flex;flex-direction:column;gap:14px}article+article{--a:#057461;--t:#e9f8f3}img{width:74px;height:74px;object-fit:contain;border-radius:15px}.name{justify-content:flex-start;gap:16px}small{font-size:13px;color:var(--a);font-weight:bold}h2{margin:0;line-height:1.25;font-size:clamp(24px,2.4vw,30px)}h3{margin:4px 0 0;font-size:21px;letter-spacing:.01em}.eg{background:var(--t);padding:15px 17px;border-radius:13px;flex:1}.eg b{display:block;color:var(--a);font-size:14px;margin-bottom:4px}article p{color:#48617a}a{color:var(--a);font-weight:650;text-underline-offset:4px}.action{display:flex;justify-content:center;text-align:center;align-items:center;min-height:52px;padding:10px;border-radius:12px;text-decoration:none;background:var(--a);color:white}.action:hover{filter:brightness(.88)}.sub{text-align:center;font-size:14px}details{border-radius:16px;padding:18px 24px;background:#fff;border:1px solid #dce5ed}summary{cursor:pointer;font-weight:700}li{margin:.4em 0}footer{font-size:13px;margin:24px auto 40px}code{overflow-wrap:anywhere} @media(max-width:780px){.grid{grid-template-columns:1fr;gap:16px}article{padding:22px}header span{font-size:12px}h1{margin-top:28px}img{width:60px;height:60px}footer{display:block}ol{padding-left:22px}}
 </style></head><body>
-<header><b>ESCO　/　社内アプリ</b><span>Windows 版</span></header>
-<main><h1>使いたいアプリを選んでください</h1><p>文章や画像を作るなら Orbit、パソコンの操作を任せるなら Works。両方を同じPCで使えます。</p>
-<div class="grid"><article><div class="name"><img src="orbit.png" alt=""><div><small>全国の拠点に対応　／　1.2</small><h2>ESCO AI Orbit</h2></div></div>
+<header><b>ESCO　/　社内アプリ</b><span>Windows ／ macOS</span></header>
+<main><h1>使いたいアプリを選んでください</h1><p>文章や画像を作るなら Orbit、パソコンの操作を任せるなら Works。MacではOrbitをご利用いただけます。</p>
+<div class="grid"><article><div class="name"><img src="orbit.png" alt=""><div><small>全国の拠点に対応　／　1.3</small><h2>ESCO AI Orbit</h2></div></div>
 <h3>相談する・文章や画像を作る</h3>
 <p>LINEやメールの返信案、社内資料の要約、写真やチラシの作成を、本社のAIに依頼できます。写真やスクリーンショットを添付して、内容を質問できます。会話と成果物は各自のPCに自動保存され、履歴から再開・再取得できます。</p>
 <div class="eg"><b>こんなときに</b>「このLINEへの返信を考えて。予約はまだ確定せず、希望時間を聞いて」</div>
-<a class="action" href="ESCO-AI-Orbit-1.2-Windows.zip?build=108" download>Orbit 1.2 をダウンロード（ZIP）</a>
-<a class="sub" href="#orbit" onclick="document.getElementById('orbit').open=true">Orbit のインストール方法</a></article>
+<a class="action" href="ESCO-AI-Orbit-1.3-Windows.zip?build=109" download>Windows 版をダウンロード（ZIP）</a>
+<a class="action" style="margin-top:10px" download href="ESCO-AI-Orbit-1.3-Mac.zip?build=109">Mac 版をダウンロード（ZIP）</a>
+<a class="sub" href="#mac" onclick="document.getElementById('mac').open=true">Mac 版の始め方と初回起動の注意点</a>
+<a class="sub" href="#orbit" onclick="document.getElementById('orbit').open=true">Windows 版のインストール方法</a></article>
 <article><div class="name"><img src="works.png" alt=""><div><small>PC操作・業務の自動化</small><h2>ESCO Works</h2></div></div>
 <h3>パソコンの作業を任せる</h3>
 <p>フォルダ整理やブラウザ操作など、自分のPCで行う作業をエージェントに依頼できます。</p>
 <div class="eg"><b>こんなときに</b>「ダウンロードした請求書を、取引先ごとにフォルダに分けたい」</div>
 <a class="action" href="works.html">エスコワークスのダウンロードはこちら →</a>
 <a class="sub" href="works.html#howto">Works の使い方</a></article></div>
-<details id="orbit"><summary>Orbit の始め方と注意事項</summary><ol><li>インターネットに接続した会社のWindows PCで、Google Chromeが入っていることを確認します。VPNの設定は不要です。</li><li>ZIPを「すべて展開」し、<code>ESCO-AI-Orbit-Setup.exe</code>を起動します。警告で実行できない場合は管理者に連絡してください。</li><li>本社では初回に氏名を入力します。本社以外では氏名を入力して利用を申請し、画面の照合番号を本社の管理者へ直接伝えてください。承認後は同じPC・同じWindowsユーザーで自動接続します。次回はデスクトップの「ESCO AI Orbit」から起動します。</li><li>以前の本社専用版をお使いの方は、本社LANで一度起動するか、こちらから最新版を再インストールしてください。全国接続ではWindowsのユーザーを共有せず、必ずご自身のアカウントで利用してください。</li><li>返信は下書きです。送信前に宛先・日付・金額・約束の内容を確認してください。OrbitからLINEに自動送信することはありません。</li></ol></details>
+<details id="mac"><summary>Orbit Mac 版の始め方</summary>
+<p>macOS 14 以降 ／ Appleシリコン・Intel共通。Google Chrome推奨。</p>
+<ol><li>Mac 版のZIPを展開し、「ESCO AI Orbit」をアプリケーションフォルダに移して開きます。</li>
+<li>社内配布用の仮署名版です。Appleの公証は未取得です。初回起動がブロックされたら、管理者に連絡してください。<a href="https://support.apple.com/ja-jp/102445">Appleの案内</a></li>
+<li>本社でローカルネットワークへのアクセスを求められたら許可してください。初回はご自身の氏名を入力してください。照合番号が表示された場合は本社管理者に直接伝え、承認をお待ちください。</li>
+<li>次回からは同じMacユーザーでアプリを開いてください。会話と成果物はそのMacに保存されます。アプリをDockへ登録すると便利です。</li>
+<li>画面・AI機能の更新は起動時または「再起動して更新」で反映されます。起動アプリ本体の入れ替えが必要な場合は最新版のZIPをご利用ください。</li></ol></details>
+<details id="orbit"><summary>Orbit Windows 版の始め方</summary><ol><li>インターネットに接続した会社のWindows PCで、Google Chromeが入っていることを確認します。VPNの設定は不要です。</li><li>ZIPを「すべて展開」し、<code>ESCO-AI-Orbit-Setup.exe</code>を起動します。警告で実行できない場合は管理者に連絡してください。</li><li>本社では初回に氏名を入力します。本社以外では氏名を入力して利用を申請し、画面の照合番号を本社の管理者へ直接伝えてください。承認後は同じPC・同じWindowsユーザーで自動接続します。次回はデスクトップの「ESCO AI Orbit」から起動します。</li><li>以前の本社専用版をお使いの方は、本社LANで一度起動するか、こちらから最新版を再インストールしてください。全国接続ではWindowsのユーザーを共有せず、必ずご自身のアカウントで利用してください。</li><li>返信は下書きです。送信前に宛先・日付・金額・約束の内容を確認してください。OrbitからLINEに自動送信することはありません。</li></ol></details>
 </main><footer><span>株式会社エスココーポレーション</span><span>社内利用専用　／　社外への転送はお控えください</span></footer>
-<script>if(['#can','#howto','#dlhelp','#modes','#faq'].includes(location.hash))location.replace('works.html'+location.hash);if(location.hash==='#orbit')document.getElementById('orbit').open=true</script></body></html>
+<script>if(location.hash==='#mac')document.getElementById('mac').open=true;if(['#can','#howto','#dlhelp','#modes','#faq'].includes(location.hash))location.replace('works.html'+location.hash);if(location.hash==='#orbit')document.getElementById('orbit').open=true</script></body></html>
